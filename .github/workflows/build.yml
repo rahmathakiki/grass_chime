@@ -16,11 +16,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y bc bison flex libssl-dev make libelf-dev dwarves zip \
-            clang lld llvm gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+            clang lld llvm gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu python-is-python3
+
+      - name: Provide python2 shim for dtbo
+        run: |
+          sudo ln -sf /usr/bin/python3 /usr/local/bin/python2
+          python2 --version
 
       - name: Show toolchain
         run: |
-          clang --version
+          clang --version | head -1
           ld.lld --version
           aarch64-linux-gnu-ld --version | head -1
 
@@ -30,6 +35,7 @@ jobs:
         run: |
           set -o pipefail
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 vendor/chime_defconfig
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc) 2>&1 | tee build.log
 
       - uses: actions/upload-artifact@v4
@@ -39,5 +45,6 @@ jobs:
           path: |
             out/arch/arm64/boot/Image*
             out/arch/arm64/boot/dtb*
+            out/arch/arm64/boot/dtbo*
             build.log
           if-no-files-found: warn
