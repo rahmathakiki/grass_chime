@@ -18,13 +18,9 @@ jobs:
           sudo apt-get install -y bc bison flex libssl-dev make libelf-dev dwarves zip \
             clang lld llvm gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
 
-      - name: Python2 shim and convert mkdtboimg to python3
+      - name: Python2 shim
         run: |
           sudo ln -sf /usr/bin/python3 /usr/local/bin/python2
-          FILES=$(grep -rl "xrange\|iteritems\|print " --include=*.py scripts/ufdt scripts/dtc 2>/dev/null || true)
-          echo "converting: $FILES"
-          for f in $FILES; do python3 -m lib2to3 -w -n "$f"; done
-          python2 --version
 
       - name: Show toolchain
         run: |
@@ -41,13 +37,54 @@ jobs:
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc) 2>&1 | tee build.log
 
+      - name: Build bootimg tools
+        run: |
+          git clone --depth 1 https://github.com/osm0sis/mkbootimg /tmp/mb
+          make -C /tmp/mb/libmincrypt CFLAGS="-O2 -fPIC -Wno-error"
+          cd /tmp/mb
+          gcc -O2 -Wno-error -o mkbootimg mkbootimg.c libmincrypt/libmincrypt.a
+          gcc -O2 -Wno-error -o unpackbootimg unpackbootimg.c
+          sudo install -m755 mkbootimg unpackbootimg /usr/local/bin/
+
+      - name: Repack boot.img from stock ramdisk
+        run: |
+          set -euo pipefail
+          STOCK=stock/boot_stock.img
+          mkdir -p unpacked package
+          unpackbootimg -i "$STOCK" -o unpacked
+          P="unpacked/$(basename "$STOCK")"
+
+          # stock kernel gzip (1f8b): kompres Image baru dengan gzip juga
+          if [ "$(od -An -tx1 -N2 "$P-kernel" | tr -d ' ')" = "1f8b" ]; then
+            gzip -n -9 -c out/arch/arm64/boot/Image > kernel.new
+          else
+            cp out/arch/arm64/boot/Image kernel.new
+          fi
+
+          mkbootimg \
+            --kernel kernel.new \
+            --ramdisk "$P-ramdisk" \
+            --dtb "$P-dtb" \
+            --cmdline "$(cat "$P-cmdline")" \
+            --base "$(cat "$P-base")" \
+            --pagesize "$(cat "$P-pagesize")" \
+            --kernel_offset "$(cat "$P-kernel_offset")" \
+            --ramdisk_offset "$(cat "$P-ramdisk_offset")" \
+            --second_offset "$(cat "$P-second_offset")" \
+            --tags_offset "$(cat "$P-tags_offset")" \
+            --dtb_offset "$(cat "$P-dtb_offset")" \
+            --os_version "$(cat "$P-os_version")" \
+            --os_patch_level "$(cat "$P-os_patch_level")" \
+            --header_version "$(cat "$P-header_version")" \
+            --hashtype "$(cat "$P-hashtype")" \
+            -o package/boot.img
+
+          cp out/arch/arm64/boot/dtbo.img package/
+          cp build.log package/
+          ls -la package
+
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: kernel-chime
-          path: |
-            out/arch/arm64/boot/Image*
-            out/arch/arm64/boot/dtb*
-            out/arch/arm64/boot/dtbo*
-            build.log
-          if-no-files-found: warn
+          path: package/
+          if-no-files-found: error
