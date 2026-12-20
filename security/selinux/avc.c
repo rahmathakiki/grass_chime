@@ -1012,7 +1012,7 @@ struct avc_node *avc_compute_av(struct selinux_state *state,
 	return avc_insert(state->avc, ssid, tsid, tclass, avd, xp_node);
 }
 
-static noinline int avc_denied(struct selinux_state *state,
+noinline int avc_denied(struct selinux_state *state,
 			       u32 ssid, u32 tsid,
 			       u16 tclass, u32 requested,
 			       u8 driver, u8 xperm, unsigned int flags,
@@ -1029,6 +1029,7 @@ static noinline int avc_denied(struct selinux_state *state,
 			xperm, ssid, tsid, tclass, avd->seqno, NULL, flags);
 	return 0;
 }
+EXPORT_SYMBOL_GPL(avc_denied);
 
 /*
  * The avc extended permissions logic adds an additional 256 bits of
