@@ -1,0 +1,36 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev make libelf-dev dwarves zip gcc-aarch64-linux-gnu
+
+      - name: Build kernel
+        env:
+          ARCH: arm64
+        run: |
+          set -o pipefail
+          make O=out ARCH=arm64 vendor/chime_defconfig
+          make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc) 2>&1 | tee build.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-chime
+          path: |
+            out/arch/arm64/boot/Image*
+            out/arch/arm64/boot/dtb*
+            build.log
+          if-no-files-found: warn
