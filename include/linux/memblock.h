@@ -456,6 +456,9 @@ static inline phys_addr_t memblock_alloc(phys_addr_t size, phys_addr_t align)
 }
 #endif /* CONFIG_HAVE_MEMBLOCK */
 
+phys_addr_t memblock_phys_alloc_try_nid(phys_addr_t size, phys_addr_t align, int nid);
+int memblock_phys_free(phys_addr_t base, phys_addr_t size);
+
 #endif /* __KERNEL__ */
 
 #endif /* _LINUX_MEMBLOCK_H */
