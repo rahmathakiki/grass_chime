@@ -1,6 +1,5 @@
 config ARM64
 	def_bool y
-	select ARCH_SUPPORTS_CFI_CLANG
 	select ACPI_CCA_REQUIRED if ACPI
 	select ACPI_GENERIC_GSI if ACPI
 	select ACPI_GTDT if ACPI
