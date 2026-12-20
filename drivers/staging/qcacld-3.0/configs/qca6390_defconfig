@@ -511,6 +511,8 @@ else
 endif
 
 
+#Enable Checksum Offload
+CONFIG_CHECKSUM_OFFLOAD := y
 
 #Enable GTK offload
 CONFIG_GTK_OFFLOAD := y
