@@ -2065,7 +2065,6 @@ config MODULE_REL_CRCS
 	depends on MODVERSIONS
 
 config MODULE_SRCVERSION_ALL
-	bool "Source checksum for all modules"
 	help
 	  Modules which contain a MODULE_VERSION get an extra "srcversion"
 	  field inserted into their modinfo section, which contains a

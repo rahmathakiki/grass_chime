@@ -4,7 +4,6 @@
 #
 
 lib-y  = delay.o memmove.o memchr.o \
-	 checksum.o strlen.o div64.o div64-generic.o
 
 # Extracted from libgcc
 obj-y += movmem.o ashldi3.o ashrdi3.o lshrdi3.o \

@@ -765,18 +765,13 @@ config NETFILTER_XT_TARGET_AUDIT
 
 	  To compileit as a module, choose M here. If unsure, say N.
 
-config NETFILTER_XT_TARGET_CHECKSUM
-	tristate "CHECKSUM target support"
 	depends on IP_NF_MANGLE || IP6_NF_MANGLE
 	depends on NETFILTER_ADVANCED
 	---help---
-	  This option adds a `CHECKSUM' target, which can be used in the iptables mangle
 	  table to work around buggy DHCP clients in virtualized environments.
 
 	  Some old DHCP clients drop packets because they are not aware
-	  that the checksum would normally be offloaded to hardware and
 	  thus should be considered valid.
-	  This target can be used to fill in the checksum using iptables
 	  when such packets are sent via a virtual network device.
 
 	  To compile it as a module, choose M here.  If unsure, say N.
