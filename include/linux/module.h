@@ -18,6 +18,7 @@
 #include <linux/moduleparam.h>
 #include <linux/jump_label.h>
 #include <linux/export.h>
+#include <linux/cfi.h>
 #include <linux/rbtree_latch.h>
 #include <linux/error-injection.h>
 #include <linux/cfi.h>
@@ -548,6 +549,9 @@ struct symsearch {
 		WILL_BE_GPL_ONLY,
 	} licence;
 	bool unused;
+#ifdef CONFIG_CFI_CLANG
+	cfi_check_fn cfi_check;
+#endif
 };
 
 /*

@@ -1039,3 +1039,16 @@ source "kernel/gcov/Kconfig"
 source "scripts/gcc-plugins/Kconfig"
 
 endmenu
+
+config ARCH_SUPPORTS_CFI_CLANG
+	bool
+	help
+	  An architecture should select this option if it can support Clang's
+	  Control-Flow Integrity (CFI) checking.
+
+config CFI_CLANG
+	bool "Use Clang's Control Flow Integrity (CFI)"
+	depends on LTO_CLANG && ARCH_SUPPORTS_CFI_CLANG
+	select KALLSYMS
+	help
+	  Enables Clang's forward-edge Control Flow Integrity checking.

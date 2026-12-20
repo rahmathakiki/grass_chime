@@ -304,3 +304,10 @@ void __cfi_check_fail(void *data, void *ptr)
 {
 	handle_cfi_failure(ptr);
 }
+
+/* ABI 4.19: clang lama memanggil __cfi_slowpath */
+void __cfi_slowpath(uint64_t id, void *ptr)
+{
+	__cfi_slowpath_diag(id, ptr, NULL);
+}
+EXPORT_SYMBOL(__cfi_slowpath);
