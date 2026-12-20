@@ -1,7 +1,14 @@
 name: build
 
+run-name: ${{ inputs.title || 'build' }}
+
 on:
   workflow_dispatch:
+    inputs:
+      title:
+        description: "Judul run, biasanya commit message terakhir"
+        required: false
+        default: ""
 
 jobs:
   build:
