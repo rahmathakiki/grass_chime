@@ -2026,7 +2026,7 @@ EXPORT_SYMBOL_GPL(bio_associate_blkcg);
  * blkcg information associated with the @bio, a reference will be taken on the
  * @blkg and will be freed when the bio is freed.
  */
-int bio_associate_blkg(struct bio *bio, struct blkcg_gq *blkg)
+int bio_associate_blkg_ex(struct bio *bio, struct blkcg_gq *blkg)
 {
 	if (unlikely(bio->bi_blkg))
 		return -EBUSY;

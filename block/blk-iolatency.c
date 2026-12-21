@@ -422,7 +422,7 @@ static void blkcg_iolatency_throttle(struct rq_qos *rqos, struct bio *bio,
 		goto out;
 
 	bio_issue_init(&bio->bi_issue, bio_sectors(bio));
-	bio_associate_blkg(bio, blkg);
+	bio_associate_blkg_ex(bio, blkg);
 out:
 	rcu_read_unlock();
 	while (blkg && blkg->parent) {
