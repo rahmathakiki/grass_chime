@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Compat symbols required by vendor modules built against newer headers.
+ * Wrappers and stubs only; default behavior is unchanged.
+ */
+#include <linux/export.h>
+#include <linux/gfp.h>
+#include <linux/jump_label.h>
+#include <linux/kernel.h>
+#include <linux/printk.h>
+#include <linux/refcount.h>
+#include <linux/slab.h>
+#include <linux/string.h>
+#include <linux/vmalloc.h>
+#include <linux/sched.h>
+#include <linux/fdtable.h>
+
+/* memory allocation *_noprof wrappers (6.10+) */
+unsigned long get_free_pages_noprof(gfp_t gfp_mask, unsigned int order)
+{
+	return __get_free_pages(gfp_mask, order);
+}
+EXPORT_SYMBOL(get_free_pages_noprof);
+
+void *vmalloc_noprof(unsigned long size)
+{
+	return vmalloc(size);
+}
+EXPORT_SYMBOL(vmalloc_noprof);
+
+void *vzalloc_noprof(unsigned long size)
+{
+	return vzalloc(size);
+}
+EXPORT_SYMBOL(vzalloc_noprof);
+
+void *krealloc_noprof(const void *p, size_t new_size, gfp_t flags)
+{
+	return krealloc(p, new_size, flags);
+}
+EXPORT_SYMBOL(krealloc_noprof);
+
+/* string */
+ssize_t sized_strscpy(char *dest, const char *src, size_t count)
+{
+	return strscpy(dest, src, count);
+}
+EXPORT_SYMBOL(sized_strscpy);
+
+/* fd */
+int close_fd(unsigned int fd)
+{
+	return __close_fd(current->files, fd);
+}
+EXPORT_SYMBOL(close_fd);
+
+/* refcount: warn only, saturation is already handled by refcount_t */
+enum refcount_saturation_type {
+	REFCOUNT_ADD_NOT_ZERO_OVF,
+	REFCOUNT_ADD_OVF,
+	REFCOUNT_ADD_UAF,
+	REFCOUNT_SUB_UAF,
+	REFCOUNT_DEC_LEAK,
+};
+
+void refcount_warn_saturate(refcount_t *r, enum refcount_saturation_type t)
+{
+	static const char * const msg[] = {
+		"addition on 0; use-after-free",
+		"addition overflow",
+		"addition on 0; use-after-free",
+		"subtraction on 0; use-after-free",
+		"decrement hit 0; leaking memory",
+	};
+
+	WARN_ONCE(1, "refcount_t: %s\n", msg[t]);
+}
+EXPORT_SYMBOL(refcount_warn_saturate);
+
+#ifdef CONFIG_ARM64
+#include <asm/alternative.h>
+#include <asm/insn.h>
+#include <asm/cacheflush.h>
+
+void alt_cb_patch_nops(struct alt_instr *alt, __le32 *origptr,
+		       __le32 *updptr, int nr_inst)
+{
+	int i;
+
+	for (i = 0; i < nr_inst; i++)
+		updptr[i] = cpu_to_le32(aarch64_insn_gen_nop());
+}
+EXPORT_SYMBOL(alt_cb_patch_nops);
+#endif
+
+/* static keys: default off, so existing behavior is preserved */
+DEFINE_STATIC_KEY_FALSE(gic_nonsecure_priorities);
+EXPORT_SYMBOL(gic_nonsecure_priorities);
+
+DEFINE_STATIC_KEY_FALSE(kasan_flag_enabled);
+EXPORT_SYMBOL(kasan_flag_enabled);
+
+DEFINE_STATIC_KEY_FALSE(mem_alloc_profiling_key);
+EXPORT_SYMBOL(mem_alloc_profiling_key);
