@@ -102,3 +102,9 @@ EXPORT_SYMBOL(kasan_flag_enabled);
 
 DEFINE_STATIC_KEY_FALSE(mem_alloc_profiling_key);
 EXPORT_SYMBOL(mem_alloc_profiling_key);
+
+/* hardened usercopy check: stock has no check either, so no-op */
+void __check_object_size(const void *ptr, unsigned long n, bool to_user)
+{
+}
+EXPORT_SYMBOL(__check_object_size);
