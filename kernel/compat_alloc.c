@@ -17,3 +17,11 @@ struct page *__alloc_pages(gfp_t gfp, unsigned int order, int preferred_nid,
 	return __alloc_pages_nodemask(gfp, order, preferred_nid, nodemask);
 }
 EXPORT_SYMBOL(__alloc_pages);
+
+/* 6.12 memory-profiling variant, same behavior as __alloc_pages */
+struct page *__alloc_pages_noprof(gfp_t gfp, unsigned int order,
+				  int preferred_nid, nodemask_t *nodemask)
+{
+	return __alloc_pages_nodemask(gfp, order, preferred_nid, nodemask);
+}
+EXPORT_SYMBOL(__alloc_pages_noprof);

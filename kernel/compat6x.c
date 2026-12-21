@@ -157,3 +157,33 @@ EXPORT_SYMBOL(__copy_overflow);
 DECLARE_BITMAP(system_cpucaps, 97);
 EXPORT_SYMBOL(system_cpucaps);
 #endif
+
+/* 6.12 memory-profiling *_noprof allocators, over 4.19 equivalents */
+#include <linux/mm.h>
+
+void *__kmalloc_noprof(size_t size, gfp_t flags)
+{
+	return __kmalloc(size, flags);
+}
+EXPORT_SYMBOL(__kmalloc_noprof);
+
+void *__kmalloc_cache_noprof(struct kmem_cache *s, gfp_t gfpflags, size_t size)
+{
+	return kmem_cache_alloc_trace(s, gfpflags, size);
+}
+EXPORT_SYMBOL(__kmalloc_cache_noprof);
+
+void *__kvmalloc_node_noprof(size_t size, gfp_t flags, int node)
+{
+	return kvmalloc_node(size, flags, node);
+}
+EXPORT_SYMBOL(__kvmalloc_node_noprof);
+
+/* FORTIFY_SOURCE failure: report and stop, same as 6.12 */
+void __noreturn __fortify_panic(const u8 reason, const size_t avail, const size_t size)
+{
+	pr_emerg("detected buffer overflow: reason %u (avail %zu, size %zu)\n",
+		 reason, avail, size);
+	BUG();
+}
+EXPORT_SYMBOL(__fortify_panic);
