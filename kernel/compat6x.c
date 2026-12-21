@@ -14,7 +14,7 @@
 #include <linux/vmalloc.h>
 #include <linux/sched.h>
 #include <linux/fdtable.h>
-#include <linux/stdarg.h>
+#include <stdarg.h>
 #include <linux/kernel.h>
 
 /* memory allocation *_noprof wrappers (6.10+) */
