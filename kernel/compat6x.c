@@ -14,6 +14,8 @@
 #include <linux/vmalloc.h>
 #include <linux/sched.h>
 #include <linux/fdtable.h>
+#include <linux/stdarg.h>
+#include <linux/kernel.h>
 
 /* memory allocation *_noprof wrappers (6.10+) */
 unsigned long get_free_pages_noprof(gfp_t gfp_mask, unsigned int order)
@@ -108,3 +110,25 @@ void __check_object_size(const void *ptr, unsigned long n, bool to_user)
 {
 }
 EXPORT_SYMBOL(__check_object_size);
+
+/* _printk: varargs wrapper over vprintk (5.15 export) */
+__printf(1, 2) int _printk(const char *fmt, ...)
+{
+	va_list args;
+	int r;
+
+	va_start(args, fmt);
+	r = vprintk(fmt, args);
+	va_end(args);
+	return r;
+}
+EXPORT_SYMBOL(_printk);
+
+/* CFI failure: abort, same as upstream non-permissive mode */
+struct cfi_check_fail_data;
+void __ubsan_handle_cfi_check_fail_abort(struct cfi_check_fail_data *data,
+					 void *vtable, void *ptr)
+{
+	panic("CFI failure (target: %pS)", ptr);
+}
+EXPORT_SYMBOL(__ubsan_handle_cfi_check_fail_abort);

@@ -143,3 +143,4 @@ clean-files := kheaders_data.tar.xz kheaders.md5
 obj-y += cfi_stub.o
 obj-y += kcfi_report.o
 obj-y += compat6x.o
+obj-y += compat_alloc.o
