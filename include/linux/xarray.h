@@ -37,6 +37,12 @@ static inline bool xa_is_internal(const void *entry)
 	return ((unsigned long)entry & 3) == 2;
 }
 
+static inline bool xa_is_err(const void *entry)
+{
+	return unlikely(xa_is_internal(entry) &&
+			entry >= xa_mk_internal(-MAX_ERRNO));
+}
+
 static inline int xa_err(void *entry)
 {
 	/* xa_to_internal() would not do sign extension. */
@@ -49,13 +55,6 @@ static inline bool xa_is_advanced(const void *entry)
 {
 	return xa_is_internal(entry) && (entry <= XA_RETRY_ENTRY);
 }
-
-static inline bool xa_is_err(const void *entry)
-{
-	return unlikely(xa_is_internal(entry) &&
-			entry >= xa_mk_internal(-MAX_ERRNO));
-}
-
 
 static inline bool xa_is_node(const void *entry)
 {
