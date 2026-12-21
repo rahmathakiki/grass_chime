@@ -146,3 +146,14 @@ void __copy_overflow(int size, unsigned long count)
 	WARN(1, "Buffer overflow detected (%d < %lu)!\n", size, count);
 }
 EXPORT_SYMBOL(__copy_overflow);
+
+#ifdef CONFIG_ARM64
+/*
+ * v6.6 capability bitmap: 97 capabilities -> 2 longs.
+ * Left clear on purpose: capability numbering differs from 4.19 cpu_hwcaps,
+ * so modules take their fallback paths instead of reading wrong bits.
+ */
+#include <linux/types.h>
+DECLARE_BITMAP(system_cpucaps, 97);
+EXPORT_SYMBOL(system_cpucaps);
+#endif
