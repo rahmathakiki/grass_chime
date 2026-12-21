@@ -60,7 +60,6 @@ bool __list_del_entry_valid(struct list_head *entry)
 
 }
 EXPORT_SYMBOL(__list_del_entry_valid);
-\n
 
 /* backport from v6.6 lib/list_debug.c: report-only variants */
 #include <linux/printk.h>
