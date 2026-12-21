@@ -53,6 +53,11 @@
 
 #include <linux/maple_tree.h>
 #include <linux/xarray.h>
+
+/* lockdep is off in this config; match v6.1 behavior (always "held") */
+#ifndef lockdep_is_held
+#define lockdep_is_held(lock)	(1)
+#endif
 #include <linux/types.h>
 #include <linux/export.h>
 #include <linux/slab.h>
