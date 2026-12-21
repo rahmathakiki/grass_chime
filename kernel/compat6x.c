@@ -132,3 +132,17 @@ void __ubsan_handle_cfi_check_fail_abort(struct cfi_check_fail_data *data,
 	panic("CFI failure (target: %pS)", ptr);
 }
 EXPORT_SYMBOL(__ubsan_handle_cfi_check_fail_abort);
+
+/* kmalloc_trace (6.x) over kmem_cache_alloc_trace (4.19) */
+void *kmalloc_trace(struct kmem_cache *s, gfp_t flags, size_t size)
+{
+	return kmem_cache_alloc_trace(s, flags, size);
+}
+EXPORT_SYMBOL(kmalloc_trace);
+
+/* __copy_overflow (6.x): report and continue */
+void __copy_overflow(int size, unsigned long count)
+{
+	WARN(1, "Buffer overflow detected (%d < %lu)!\n", size, count);
+}
+EXPORT_SYMBOL(__copy_overflow);
