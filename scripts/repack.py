@@ -103,7 +103,7 @@ def main():
 
     cmd = [mk_bin, "--kernel", str(new_kernel),
            "--ramdisk", f"{prefix}-ramdisk",
-           "--cmdline", val("cmdline") + " ramoops.mem_type=1"]
+           "--cmdline", val("cmdline") + " ramoops.console_size=0"]
     if Path(f"{prefix}-dtb").is_file():
         cmd += ["--dtb", f"{prefix}-dtb"]
     second = Path(f"{prefix}-second")
