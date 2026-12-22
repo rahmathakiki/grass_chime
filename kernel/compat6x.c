@@ -95,14 +95,14 @@ void alt_cb_patch_nops(struct alt_instr *alt, __le32 *origptr,
 EXPORT_SYMBOL(alt_cb_patch_nops);
 #endif
 
-/* static keys: default off, so existing behavior is preserved */
-DEFINE_STATIC_KEY_FALSE(gic_nonsecure_priorities);
+/* static keys: enabled on request */
+DEFINE_STATIC_KEY_TRUE(gic_nonsecure_priorities);
 EXPORT_SYMBOL(gic_nonsecure_priorities);
 
-DEFINE_STATIC_KEY_FALSE(kasan_flag_enabled);
+DEFINE_STATIC_KEY_TRUE(kasan_flag_enabled);
 EXPORT_SYMBOL(kasan_flag_enabled);
 
-DEFINE_STATIC_KEY_FALSE(mem_alloc_profiling_key);
+DEFINE_STATIC_KEY_TRUE(mem_alloc_profiling_key);
 EXPORT_SYMBOL(mem_alloc_profiling_key);
 
 /* hardened usercopy check: stock has no check either, so no-op */
