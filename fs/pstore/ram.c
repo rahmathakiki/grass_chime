@@ -797,6 +797,9 @@ static int ramoops_probe(struct platform_device *pdev)
 			       cxt->console_size, 0);
 	if (err)
 		goto fail_init_cprz;
+	pr_info("ramoops console: console_size %lu, old_size %zu\n",
+		(unsigned long)cxt->console_size,
+		persistent_ram_old_size(cxt->cprz));
 
 	cxt->max_ftrace_cnt = (cxt->flags & RAMOOPS_FLAG_FTRACE_PER_CPU)
 				? nr_cpu_ids
