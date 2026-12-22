@@ -52,8 +52,3 @@ jobs:
           name: kernel-chime
           path: package/
           if-no-files-found: error
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kernel-config
-          path: out/.config
