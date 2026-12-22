@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * arm64 mm variables from v5.4, derived from the 4.19 layout at late init.
+ */
+#include <linux/export.h>
+#include <linux/init.h>
+#include <linux/mm.h>
+#include <linux/types.h>
+#include <asm/memory.h>
+#include <asm/page.h>
+
+s64 physvirt_offset;
+EXPORT_SYMBOL(physvirt_offset);
+
+u64 vabits_actual;
+EXPORT_SYMBOL(vabits_actual);
+
+struct page *vmemmap;
+EXPORT_SYMBOL(vmemmap);
+
+static int __init compat_mm_init(void)
+{
+	vabits_actual = VA_BITS;
+	physvirt_offset = PHYS_OFFSET - PAGE_OFFSET;
+	vmemmap = (struct page *)VMEMMAP_START - (memstart_addr >> PAGE_SHIFT);
+	return 0;
+}
+late_initcall(compat_mm_init);

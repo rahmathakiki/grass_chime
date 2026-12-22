@@ -75,3 +75,4 @@ ifeq ($(CONFIG_DEBUG_EFI),y)
 AFLAGS_head.o += -DVMLINUX_PATH="\"$(realpath $(objtree)/vmlinux)\""
 endif
 obj-y += compat_cpucaps.o
+obj-y += compat_mm.o

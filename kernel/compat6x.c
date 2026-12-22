@@ -14,6 +14,9 @@
 #include <linux/vmalloc.h>
 #include <linux/sched.h>
 #include <linux/fdtable.h>
+#include <linux/cpumask.h>
+#include <linux/cpuhotplug.h>
+#include <linux/workqueue.h>
 #include <stdarg.h>
 #include <linux/kernel.h>
 
@@ -182,3 +185,44 @@ void __noreturn __fortify_panic(const u8 reason, const size_t avail, const size_
 	BUG();
 }
 EXPORT_SYMBOL(__fortify_panic);
+
+/* v5.4 online-CPU counter, kept in sync through cpuhp callbacks */
+atomic_t __num_online_cpus;
+EXPORT_SYMBOL(__num_online_cpus);
+
+static int compat_cpu_online(unsigned int cpu)
+{
+	atomic_inc(&__num_online_cpus);
+	return 0;
+}
+
+static int compat_cpu_offline(unsigned int cpu)
+{
+	atomic_dec(&__num_online_cpus);
+	return 0;
+}
+
+static int __init compat_num_online_init(void)
+{
+	atomic_set(&__num_online_cpus, num_online_cpus());
+	cpuhp_setup_state_nocalls(CPUHP_AP_ONLINE_DYN, "compat/num_online_cpus",
+				  compat_cpu_online, compat_cpu_offline);
+	return 0;
+}
+late_initcall(compat_num_online_init);
+
+/* v5.4 alloc_workqueue() is a function; 4.19 only has a macro */
+#undef alloc_workqueue
+struct workqueue_struct *alloc_workqueue(const char *fmt, unsigned int flags,
+					 int max_active, ...)
+{
+	char name[WQ_NAME_LEN];
+	va_list args;
+
+	va_start(args, max_active);
+	vsnprintf(name, sizeof(name), fmt, args);
+	va_end(args);
+
+	return __alloc_workqueue_key("%s", flags, max_active, NULL, NULL, name);
+}
+EXPORT_SYMBOL_GPL(alloc_workqueue);
