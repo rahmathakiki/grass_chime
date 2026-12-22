@@ -772,7 +772,7 @@ mempool_t *mempool_create_node_noprof(int min_nr, mempool_alloc_t *alloc_fn,
 				   gfp_mask, node_id);
 }
 EXPORT_SYMBOL(mempool_create_node_noprof);
-\n
+
 /* ---- 6.x symbols (batch 6) ---- */
 #include <linux/jump_label.h>
 #include <linux/rcupdate.h>
