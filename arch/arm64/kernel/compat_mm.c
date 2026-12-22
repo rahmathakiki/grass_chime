@@ -9,6 +9,9 @@
 #include <asm/memory.h>
 #include <asm/page.h>
 
+/* 4.19 defines vmemmap as a macro; v5.4 exports it as a variable */
+#undef vmemmap
+
 s64 physvirt_offset;
 EXPORT_SYMBOL(physvirt_offset);
 
