@@ -40,7 +40,7 @@ jobs:
           ARCH: arm64
         run: |
           set -o pipefail
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 vendor/chime_defconfig
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 vendor/citrus-stock-perf_defconfig
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- -j$(nproc) 2>&1 | tee build.log
 
