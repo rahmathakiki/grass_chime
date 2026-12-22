@@ -772,3 +772,26 @@ mempool_t *mempool_create_node_noprof(int min_nr, mempool_alloc_t *alloc_fn,
 				   gfp_mask, node_id);
 }
 EXPORT_SYMBOL(mempool_create_node_noprof);
+\n
+/* ---- 6.x symbols (batch 6) ---- */
+#include <linux/jump_label.h>
+#include <linux/rcupdate.h>
+#include <linux/sched.h>
+
+void __put_task_struct_rcu_cb(struct rcu_head *rhp)
+{
+	struct task_struct *task = container_of(rhp, struct task_struct, rcu);
+
+	__put_task_struct(task);
+}
+EXPORT_SYMBOL_GPL(__put_task_struct_rcu_cb);
+
+void *mempool_alloc_noprof(mempool_t *pool, gfp_t gfp_mask)
+{
+	return mempool_alloc(pool, gfp_mask);
+}
+EXPORT_SYMBOL(mempool_alloc_noprof);
+
+/* 6.16 usercopy range validation: key stays off, same behavior as stock */
+DEFINE_STATIC_KEY_FALSE(validate_usercopy_range);
+EXPORT_SYMBOL(validate_usercopy_range);
