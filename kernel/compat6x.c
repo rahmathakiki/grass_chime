@@ -105,11 +105,6 @@ EXPORT_SYMBOL(kasan_flag_enabled);
 DEFINE_STATIC_KEY_TRUE(mem_alloc_profiling_key);
 EXPORT_SYMBOL(mem_alloc_profiling_key);
 
-/* hardened usercopy check: stock has no check either, so no-op */
-void __check_object_size(const void *ptr, unsigned long n, bool to_user)
-{
-}
-EXPORT_SYMBOL(__check_object_size);
 
 /* _printk: varargs wrapper over vprintk (5.15 export) */
 __printf(1, 2) int _printk(const char *fmt, ...)
