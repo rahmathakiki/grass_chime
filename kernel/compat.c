@@ -737,3 +737,38 @@ void on_each_cpu_cond_mask(bool (*cond_func)(int cpu, void *info),
 	on_each_cpu_mask(&tmp, func, info, wait);
 }
 EXPORT_SYMBOL(on_each_cpu_cond_mask);
+
+/* ---- v5.16+ / 6.x symbols (batch 5) ---- */
+#include <linux/mempool.h>
+#include <linux/workqueue.h>
+
+struct folio;
+
+/* folio API: a folio is a page in this kernel */
+void __folio_put(struct folio *folio)
+{
+	__put_page((struct page *)folio);
+}
+EXPORT_SYMBOL(__folio_put);
+
+/* vendor page_pinner: hook disabled (page_pinner_inited == false) */
+void __page_pinner_put_page(struct page *page)
+{
+}
+EXPORT_SYMBOL(__page_pinner_put_page);
+
+void __flush_workqueue(struct workqueue_struct *wq)
+{
+	flush_workqueue(wq);
+}
+EXPORT_SYMBOL(__flush_workqueue);
+
+/* 6.10+ memory-profiling variant of mempool_create_node */
+mempool_t *mempool_create_node_noprof(int min_nr, mempool_alloc_t *alloc_fn,
+				      mempool_free_t *free_fn, void *pool_data,
+				      gfp_t gfp_mask, int node_id)
+{
+	return mempool_create_node(min_nr, alloc_fn, free_fn, pool_data,
+				   gfp_mask, node_id);
+}
+EXPORT_SYMBOL(mempool_create_node_noprof);
