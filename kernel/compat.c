@@ -695,3 +695,45 @@ void __page_pinner_migration_failed(struct page *page)
 {
 }
 EXPORT_SYMBOL(__page_pinner_migration_failed);
+
+/* ---- v5.x symbols (batch 4) ---- */
+#include <linux/bitops.h>
+#include <linux/cpumask.h>
+#include <linux/delay.h>
+#include <linux/mm.h>
+#include <linux/smp.h>
+
+unsigned long _find_first_zero_bit(const unsigned long *addr, unsigned long size)
+{
+	return find_next_zero_bit(addr, size, 0);
+}
+EXPORT_SYMBOL(_find_first_zero_bit);
+
+/* 4.19 usleep_range is always uninterruptible; the state argument is ignored */
+void usleep_range_state(unsigned long min, unsigned long max, unsigned int state)
+{
+	usleep_range(min, max);
+}
+EXPORT_SYMBOL(usleep_range_state);
+
+/* same as 4.19 find_vma: caller holds mmap_sem */
+struct vm_area_struct *__find_vma(struct mm_struct *mm, unsigned long addr)
+{
+	return find_vma(mm, addr);
+}
+EXPORT_SYMBOL(__find_vma);
+
+void on_each_cpu_cond_mask(bool (*cond_func)(int cpu, void *info),
+			   smp_call_func_t func, void *info, bool wait,
+			   const struct cpumask *mask)
+{
+	struct cpumask tmp;
+	int cpu;
+
+	cpumask_clear(&tmp);
+	for_each_cpu(cpu, mask)
+		if (!cond_func || cond_func(cpu, info))
+			cpumask_set_cpu(cpu, &tmp);
+	on_each_cpu_mask(&tmp, func, info, wait);
+}
+EXPORT_SYMBOL(on_each_cpu_cond_mask);

@@ -33,3 +33,21 @@ late_initcall(compat_mm_init);
 /* not in mainline 5.10: KPTI non-global mappings disabled */
 bool arm64_use_ng_mappings;
 EXPORT_SYMBOL(arm64_use_ng_mappings);
+
+#include <asm/cacheflush.h>
+#include <linux/memblock.h>
+#include <linux/pfn.h>
+
+/* v5.10 asm helper: clean D-cache to PoU and invalidate I-cache */
+void caches_clean_inval_pou(unsigned long start, unsigned long end)
+{
+	flush_icache_range(start, end);
+}
+EXPORT_SYMBOL(caches_clean_inval_pou);
+
+/* v5.10 pfn_is_map_memory() */
+bool pfn_is_map_memory(unsigned long pfn)
+{
+	return memblock_is_map_memory(PFN_PHYS(pfn));
+}
+EXPORT_SYMBOL(pfn_is_map_memory);
