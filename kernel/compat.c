@@ -672,3 +672,26 @@ struct workqueue_struct *alloc_workqueue(const char *fmt, unsigned int flags,
 	return __alloc_workqueue_key("%s", flags, max_active, NULL, NULL, name);
 }
 EXPORT_SYMBOL_GPL(alloc_workqueue);
+
+/* ---- v5.10 symbols ---- */
+#include <linux/uaccess.h>
+
+/* v5.10 copy_to_kernel_nofault(): 4.19 provides probe_kernel_write() */
+long copy_to_kernel_nofault(void *dst, const void *src, size_t size)
+{
+	return probe_kernel_write(dst, src, size) ? -EFAULT : 0;
+}
+EXPORT_SYMBOL(copy_to_kernel_nofault);
+
+/* vendor page_pinner (not in mainline 5.10): disabled, so the hook never runs */
+struct page;
+bool page_pinner_inited;
+EXPORT_SYMBOL(page_pinner_inited);
+
+bool failure_tracking;
+EXPORT_SYMBOL(failure_tracking);
+
+void __page_pinner_migration_failed(struct page *page)
+{
+}
+EXPORT_SYMBOL(__page_pinner_migration_failed);

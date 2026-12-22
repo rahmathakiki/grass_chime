@@ -29,3 +29,7 @@ static int __init compat_mm_init(void)
 	return 0;
 }
 late_initcall(compat_mm_init);
+
+/* not in mainline 5.10: KPTI non-global mappings disabled */
+bool arm64_use_ng_mappings;
+EXPORT_SYMBOL(arm64_use_ng_mappings);
