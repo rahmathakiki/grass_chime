@@ -4,6 +4,7 @@
  * and check it on the next boot before ramoops touches it.
  */
 #include <linux/init.h>
+#include <asm/cacheflush.h>
 #include <linux/io.h>
 #include <linux/printk.h>
 #include <linux/types.h>
