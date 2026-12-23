@@ -118,7 +118,7 @@ def main():
 
     cmd = [mk_bin, "--kernel", str(new_kernel),
            "--ramdisk", f"{prefix}-ramdisk",
-           "--cmdline", val("cmdline")]
+           "--cmdline", val("cmdline") + " ramoops.mem_type=1"]
 
     dtb_src = Path(f"{prefix}-dtb")
     if dtb_src.is_file():
