@@ -74,7 +74,7 @@ static int __init con_init(void)
 {
 	struct con_dump_hdr h;
 
-	con_buf = memremap(CON_DUMP_PHYS, CON_DUMP_SIZE, MEMREMAP_WC);
+	con_buf = memremap(CON_DUMP_PHYS, CON_DUMP_SIZE, MEMREMAP_WB);
 	if (!con_buf) {
 		pr_err("console dump: memremap failed\n");
 		return 0;
