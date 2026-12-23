@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Repack boot.img from the stock boot image, replacing only the kernel.
+"""Repack boot.img from the stock boot image.
 
-Keeps the stock ramdisk, dtb, cmdline and header values. The new kernel is
-gzip-compressed when the stock kernel is gzip.
-
-Usage (from kernel root):
-    python3 scripts/repack.py
+Replaces the kernel, patches the stock dtb with the built dtc (pmsg-size 1MB),
+and keeps the stock ramdisk and header values.
 """
 import argparse
 import gzip
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +15,7 @@ from pathlib import Path
 
 MKBOOTIMG_REPO = "https://github.com/osm0sis/mkbootimg"
 TOOLS_DIR = Path.home() / ".cache" / "bootimg-tools"
+DTC = Path("out/scripts/dtc/dtc")
 HEADER_KEYS = [
     ("base", "--base"),
     ("pagesize", "--pagesize"),
@@ -38,7 +37,6 @@ def run(cmd, **kw):
 
 
 def ensure_tools():
-    """Return (unpackbootimg, mkbootimg) paths, building them if needed."""
     if shutil.which("mkbootimg") and shutil.which("unpackbootimg"):
         return shutil.which("unpackbootimg"), shutil.which("mkbootimg")
 
@@ -59,6 +57,24 @@ def ensure_tools():
     if not mk.exists():
         run(["gcc", "-O2", "-Wno-error", "-o", str(mk), str(src / "mkbootimg.c"), str(lib)])
     return str(unpack), str(mk)
+
+
+def patch_dtb(src, dst):
+    """Decompile stock dtb, set pmsg-size to 1MB, recompile. False if dtc missing."""
+    if not DTC.is_file():
+        print("dtc hasil build tidak ada, pakai DTB stock")
+        return False
+    dts = dst.parent / (dst.name + ".dts")
+    run([str(DTC), "-I", "dtb", "-O", "dts", "-o", str(dts), str(src)],
+        stdout=subprocess.DEVNULL)
+    text = dts.read_text()
+    new, n = re.subn(r"pmsg-size = <[^>]*0x200000[^>]*>;", "pmsg-size = <0x100000>;", text)
+    assert n == 1, f"pmsg-size ketemu {n} kali di DTB stock"
+    dts.write_text(new)
+    run([str(DTC), "-I", "dts", "-O", "dtb", "-o", str(dst), str(dts)],
+        stdout=subprocess.DEVNULL)
+    print("DTB diubah: pmsg-size 1MB")
+    return True
 
 
 def main():
@@ -89,7 +105,6 @@ def main():
     def val(name):
         return Path(f"{prefix}-{name}").read_text().strip()
 
-    # kernel: match the compression used by the stock kernel
     new_kernel = work / "kernel.new"
     with open(f"{prefix}-kernel", "rb") as f:
         stock_is_gzip = f.read(2) == b"\x1f\x8b"
@@ -103,9 +118,16 @@ def main():
 
     cmd = [mk_bin, "--kernel", str(new_kernel),
            "--ramdisk", f"{prefix}-ramdisk",
-           "--cmdline", val("cmdline") + " ramoops.console_size=0"]
-    if Path(f"{prefix}-dtb").is_file():
-        cmd += ["--dtb", f"{prefix}-dtb"]
+           "--cmdline", val("cmdline")]
+
+    dtb_src = Path(f"{prefix}-dtb")
+    if dtb_src.is_file():
+        dtb_new = work / "dtb.new"
+        if patch_dtb(dtb_src, dtb_new):
+            cmd += ["--dtb", str(dtb_new)]
+        else:
+            cmd += ["--dtb", str(dtb_src)]
+
     second = Path(f"{prefix}-second")
     if second.is_file() and second.stat().st_size > 0:
         cmd += ["--second", str(second)]
@@ -118,17 +140,15 @@ def main():
     boot = out / "boot.img"
     run(cmd + ["-o", str(boot)])
 
-    # verify: stock ramdisk and dtb must come back unchanged
+    # verify: stock ramdisk must come back unchanged (dtb is intentionally patched)
     check = work / "check"
     check.mkdir()
     run([unpack_bin, "-i", str(boot), "-o", str(check)], stdout=subprocess.DEVNULL)
-    cprefix = check / boot.name
-    for name in ("ramdisk", "dtb"):
-        a = Path(f"{prefix}-{name}")
-        b = Path(f"{cprefix}-{name}")
-        if a.is_file() and a.read_bytes() != b.read_bytes():
-            sys.exit(f"verify failed: {name} differs from stock")
-    print("verify ok: ramdisk and dtb identical to stock")
+    a = Path(f"{prefix}-ramdisk")
+    b = check / boot.name.join(["", "-ramdisk"]) if False else check / (boot.name + "-ramdisk")
+    if a.read_bytes() != b.read_bytes():
+        sys.exit("verify failed: ramdisk differs from stock")
+    print("verify ok: ramdisk identical to stock")
 
     shutil.copyfile(dtbo, out / "dtbo.img")
     shutil.copyfile(log, out / "build.log")
