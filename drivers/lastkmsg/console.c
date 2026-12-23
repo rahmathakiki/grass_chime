@@ -12,7 +12,7 @@
 #include <linux/vmalloc.h>
 #include <asm/cacheflush.h>
 
-#define CON_DUMP_PHYS	0x64300000UL
+#define CON_DUMP_PHYS	0x64400000UL
 #define CON_DUMP_SIZE	0x100000UL
 #define CON_DUMP_MAGIC	0x504d4b43U
 
