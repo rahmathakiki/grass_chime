@@ -90,6 +90,17 @@ static int __init con_init(void)
 	}
 	pr_info("console dump: previous boot %zu bytes\n", con_old_len);
 
+	{
+		struct con_dump_hdr *hh = con_buf;
+		char *d = (char *)hh + sizeof(*hh);
+		static const char msg[] = "console_dump: boot marker\n";
+
+		memcpy(d, msg, sizeof(msg) - 1);
+		hh->len = sizeof(msg) - 1;
+		hh->magic = CON_DUMP_MAGIC;
+		__flush_dcache_area(con_buf, sizeof(*hh) + hh->len);
+	}
+
 	con_dumper.dump = con_dump;
 	con_dumper.max_reason = KMSG_DUMP_POWEROFF;
 	kmsg_dump_register(&con_dumper);
