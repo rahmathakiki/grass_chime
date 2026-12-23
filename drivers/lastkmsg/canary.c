@@ -9,7 +9,7 @@
 #include <linux/printk.h>
 #include <linux/types.h>
 
-#define CANARY_PHYS	0x643f0000UL
+#define CANARY_PHYS	0x641ff000UL
 #define CANARY_SIZE	0x1000UL
 #define CANARY_MAGIC	0xCA11AB1EU
 
