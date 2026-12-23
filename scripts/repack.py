@@ -70,6 +70,9 @@ def patch_dtb(src, dst):
     text = dts.read_text()
     new, n = re.subn(r"pmsg-size = <[^>]*0x200000[^>]*>;", "pmsg-size = <0x100000>;", text)
     assert n == 1, f"pmsg-size ketemu {n} kali di DTB stock"
+    text, m = re.subn(r"(ramoops@[0-9a-f]+ \{\n)", r"\1\t\t\tno-map;\n", text)
+    assert m == 1, f"node ramoops ketemu {m} kali"
+    dts.write_text(text)
     dts.write_text(new)
     run([str(DTC), "-I", "dts", "-O", "dtb", "-o", str(dst), str(dts)],
         stdout=subprocess.DEVNULL)
@@ -118,7 +121,7 @@ def main():
 
     cmd = [mk_bin, "--kernel", str(new_kernel),
            "--ramdisk", f"{prefix}-ramdisk",
-           "--cmdline", val("cmdline") + " ramoops.mem_type=1"]
+           "--cmdline", val("cmdline")]
 
     dtb_src = Path(f"{prefix}-dtb")
     if dtb_src.is_file():
